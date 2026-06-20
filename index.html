@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>동네 카페 빈자리 찾기</title>
+    <!-- Google Fonts: 둥근고딕 계열로 따뜻한 느낌 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Phosphor Icons (따뜻한 감성에 맞는 아이콘) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- 상단 플로팅 검색바 -->
+        <header class="search-container glass-effect">
+            <div class="search-bar">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" id="searchInput" placeholder="카페, 지역명 검색">
+                <button id="locationBtn" class="icon-btn" aria-label="내 위치">
+                    <i class="ph ph-crosshair"></i>
+                </button>
+            </div>
+            <!-- 검색 결과 목록 (기본 숨김) -->
+            <ul id="searchResults" class="search-results hidden">
+                <li data-lat="37.5665" data-lng="126.9780"><i class="ph ph-map-pin"></i> 서울특별시 중구</li>
+                <li data-lat="37.4979" data-lng="127.0276"><i class="ph ph-map-pin"></i> 강남역</li>
+            </ul>
+        </header>
+
+        <!-- 전체 화면 지도 -->
+        <div id="map"></div>
+
+        <!-- 하단 카페 정보 시트 (마커 클릭 시 표시) -->
+        <div id="cafeInfoCard" class="cafe-info-card hidden glass-effect">
+            <button id="closeCardBtn" class="close-btn"><i class="ph ph-x"></i></button>
+            <div class="card-content">
+                <div class="cafe-thumbnail" id="cafeImage"></div>
+                <div class="cafe-details">
+                    <h2 id="cafeName">카페 이름</h2>
+                    <p id="cafeAddress" class="text-muted">주소 정보</p>
+                    
+                    <div class="seat-status-container">
+                        <div class="seat-gauge">
+                            <svg viewBox="0 0 36 36" class="circular-chart orange">
+                                <path class="circle-bg"
+                                    d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                                />
+                                <path class="circle" id="seatChartPath"
+                                    stroke-dasharray="0, 100"
+                                    d="M18 2.0845
+                                    a 15.9155 15.9155 0 0 1 0 31.831
+                                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                                />
+                            </svg>
+                            <div class="seat-numbers">
+                                <span class="available-seats" id="availableSeats">0</span>
+                                <span class="total-seats">/ <span id="totalSeats">0</span></span>
+                            </div>
+                        </div>
+                        <div class="status-text">
+                            <p class="status-label" id="statusLabel">여유로움</p>
+                            <p class="status-desc">현재 좌석 여유가 있습니다.</p>
+                        </div>
+                    </div>
+                    
+                    <button class="primary-btn">길찾기</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 온보딩(안내) 팝업 모달 -->
+        <div id="onboardingModal" class="onboarding-modal hidden">
+            <div class="onboarding-content glass-effect">
+                <h2>☕ 앱 사용 안내</h2>
+                <p>환영합니다! 이 앱은 <strong>카페의 실시간 빈자리</strong>를 찾을 수 있도록 돕습니다.</p>
+                <ul class="onboarding-list">
+                    <li><i class="ph-fill ph-map-pin"></i> <strong>지도 검색:</strong> 상단 검색창에서 원하는 동네를 찾아보세요.</li>
+                    <li><i class="ph-fill ph-coffee"></i> <strong>카페 선택:</strong> 지도 위의 커피잔 마커를 누르면 상세 정보가 뜹니다.</li>
+                    <li><i class="ph-fill ph-chart-pie-slice"></i> <strong>좌석 정보:</strong> <strong>(잔여 좌석 / 총 좌석)</strong> 형태로 숫자가 표시되며, 원형 게이지를 통해 <strong>여유/보통/혼잡</strong> 상태를 한눈에 파악할 수 있습니다.</li>
+                </ul>
+                <div class="onboarding-actions">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="dontShowAgainCheckbox">
+                        다시 보지 않기
+                    </label>
+                    <button id="closeOnboardingBtn" class="primary-btn small-btn">시작하기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Custom JS -->
+    <script src="app.js"></script>
+</body>
+</html>

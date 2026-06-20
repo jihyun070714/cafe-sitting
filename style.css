@@ -1,0 +1,422 @@
+:root {
+    /* 코지 & 웜톤 컬러 팔레트 */
+    --color-bg: #FDFBF7; /* 아주 밝은 베이지 */
+    --color-primary: #D4A373; /* 따뜻한 카라멜/오렌지브라운 */
+    --color-primary-dark: #A98467;
+    --color-secondary: #FAEDCD; /* 부드러운 크림 */
+    --color-accent: #E29578; /* 부드러운 코랄 */
+    --color-text-main: #4A3C31; /* 짙은 브라운 (검은색 대신) */
+    --color-text-muted: #8D7B68;
+    
+    /* 혼잡도 색상 (따뜻한 파스텔톤) */
+    --color-status-good: #81B29A; /* 차분한 그린 */
+    --color-status-normal: #F4A261; /* 주황 */
+    --color-status-bad: #E07A5F; /* 테라코타(레드계열) */
+
+    --shadow-soft: 0 8px 32px rgba(100, 80, 60, 0.1);
+    --border-radius-lg: 24px;
+    --border-radius-md: 16px;
+    --border-radius-sm: 8px;
+    
+    --font-main: 'Nanum Gothic', 'Nunito', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-main);
+    color: var(--color-text-main);
+    background-color: var(--color-bg);
+}
+
+#app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* --- 지도 --- */
+#map {
+    width: 100%;
+    height: 100%;
+    z-index: 1; /* 지도 레이어 */
+}
+
+/* Leaflet 컨트롤 숨기기 (디자인을 위해) */
+.leaflet-control-zoom {
+    display: none;
+}
+
+/* --- 글래스모피즘 유틸리티 --- */
+.glass-effect {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: var(--shadow-soft);
+}
+
+/* --- 검색 컨테이너 --- */
+.search-container {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    z-index: 1000;
+    border-radius: var(--border-radius-lg);
+    padding: 12px 16px;
+    transition: all 0.3s ease;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.search-bar i {
+    font-size: 20px;
+    color: var(--color-primary);
+}
+
+.search-bar input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 16px;
+    font-family: var(--font-main);
+    color: var(--color-text-main);
+    outline: none;
+}
+
+.search-bar input::placeholder {
+    color: var(--color-text-muted);
+}
+
+.icon-btn {
+    background: var(--color-secondary);
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s;
+    color: var(--color-primary-dark);
+}
+
+.icon-btn:hover {
+    background: var(--color-primary);
+    color: white;
+}
+
+.search-results {
+    list-style: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0,0,0,0.05);
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.search-results.hidden {
+    display: none;
+}
+
+.search-results li {
+    padding: 12px 8px;
+    cursor: pointer;
+    border-radius: var(--border-radius-sm);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s;
+}
+
+.search-results li:hover {
+    background: rgba(250, 237, 205, 0.5);
+}
+
+.search-results li i {
+    color: var(--color-text-muted);
+}
+
+/* --- 카페 정보 바텀 시트 --- */
+.cafe-info-card {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    z-index: 1000;
+    border-radius: var(--border-radius-lg);
+    padding: 24px;
+    transform: translateY(0);
+    opacity: 1;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.cafe-info-card.hidden {
+    transform: translateY(150%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.close-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(0,0,0,0.05);
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--color-text-muted);
+}
+
+.card-content {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.cafe-thumbnail {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--border-radius-md);
+    background-size: cover;
+    background-position: center;
+    background-color: var(--color-secondary);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.cafe-details {
+    flex: 1;
+}
+
+.cafe-details h2 {
+    font-size: 20px;
+    margin-bottom: 4px;
+}
+
+.text-muted {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    margin-bottom: 16px;
+}
+
+/* 좌석 현황 원형 게이지 */
+.seat-status-container {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    background: rgba(255,255,255,0.5);
+    padding: 12px;
+    border-radius: var(--border-radius-md);
+}
+
+.seat-gauge {
+    position: relative;
+    width: 60px;
+    height: 60px;
+}
+
+.circular-chart {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    max-height: 250px;
+}
+
+.circle-bg {
+    fill: none;
+    stroke: rgba(0,0,0,0.05);
+    stroke-width: 3.8;
+}
+
+.circle {
+    fill: none;
+    stroke-width: 3.8;
+    stroke-linecap: round;
+    transition: stroke-dasharray 1s ease-out, stroke 0.3s;
+}
+
+.seat-numbers {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    line-height: 1.1;
+}
+
+.available-seats {
+    font-size: 16px;
+    font-weight: 700;
+    display: block;
+}
+
+.total-seats {
+    font-size: 10px;
+    color: var(--color-text-muted);
+}
+
+.status-text {
+    flex: 1;
+}
+
+.status-label {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.status-desc {
+    font-size: 12px;
+    color: var(--color-text-muted);
+}
+
+/* 버튼 */
+.primary-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: var(--border-radius-md);
+    background: var(--color-primary);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: var(--font-main);
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(212, 163, 115, 0.4);
+    transition: transform 0.2s, background 0.2s;
+}
+
+.primary-btn:hover {
+    background: var(--color-primary-dark);
+    transform: translateY(-2px);
+}
+
+/* 마커 커스텀 스타일 */
+.custom-marker {
+    background-color: var(--color-bg);
+    border: 3px solid var(--color-primary);
+    border-radius: 50%;
+    width: 32px !important;
+    height: 32px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    font-size: 16px;
+    color: var(--color-primary);
+    transition: transform 0.2s;
+}
+.custom-marker:hover {
+    transform: scale(1.1);
+}
+
+/* --- 온보딩 모달 --- */
+.onboarding-modal {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    transition: opacity 0.3s;
+}
+
+.onboarding-modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.onboarding-content {
+    background: var(--color-bg);
+    padding: 28px;
+    border-radius: var(--border-radius-lg);
+    width: 90%;
+    max-width: 550px;
+    transform: translateY(0);
+    transition: transform 0.3s;
+    word-break: keep-all; /* 단어 단위로 줄바꿈 방지 */
+}
+
+.onboarding-modal.hidden .onboarding-content {
+    transform: translateY(20px);
+}
+
+.onboarding-content h2 {
+    color: var(--color-primary-dark);
+    margin-bottom: 16px;
+    font-size: 22px;
+}
+
+.onboarding-content p {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.onboarding-list {
+    list-style: none;
+    margin-bottom: 24px;
+}
+
+.onboarding-list li {
+    font-size: 15px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+}
+
+.onboarding-list i {
+    color: var(--color-primary);
+    font-size: 18px;
+    margin-top: 2px;
+}
+
+.onboarding-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.checkbox-label {
+    font-size: 14px;
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.small-btn {
+    width: auto;
+    padding: 10px 20px;
+}
